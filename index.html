@@ -1,0 +1,1309 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Luca o Jana?</title>
+
+<style>
+:root {
+    --bg: #10131b;
+    --panel: #1c2230;
+    --accent: #c99b45;
+    --text: #f2f0e9;
+    --muted: #a7adbb;
+    --border: #343c4d;
+    --green: #39a879;
+    --red: #bd4d4d;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #293246, #10131b 75%);
+    color: var(--text);
+    font-family: Arial, sans-serif;
+}
+
+.container {
+    width: min(1050px, 94%);
+    margin: auto;
+    padding: 28px 0;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+header h1 {
+    color: var(--accent);
+    font-size: clamp(32px, 6vw, 48px);
+    letter-spacing: 3px;
+    margin: 0;
+}
+
+.screen { display: none; }
+.screen.active { display: block; }
+
+.panel {
+    background: rgba(28,34,48,.96);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 26px;
+    margin-bottom: 20px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.25);
+}
+
+h2 {
+    color: var(--accent);
+    text-align: center;
+    margin-top: 0;
+}
+
+p { line-height: 1.6; }
+
+.placeholder {
+    background: #303746;
+    border: 2px dashed #596276;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #b7becb;
+    padding: 15px;
+}
+
+.main-image {
+    width: 100%;
+    height: 260px;
+    margin: 25px 0;
+}
+
+button {
+    background: var(--accent);
+    color: #171717;
+    border: none;
+    border-radius: 7px;
+    padding: 13px 20px;
+    font-weight: bold;
+    font-size: 14px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+button:hover {
+    background: #e5b95f;
+    transform: translateY(-2px);
+}
+
+button:disabled {
+    opacity: .35;
+    cursor: not-allowed;
+    transform: none;
+}
+
+.primary-button {
+    display: block;
+    margin: 25px auto 0;
+    min-width: 190px;
+}
+
+.secondary-button {
+    background: #454e60;
+    color: white;
+}
+
+.info {
+    text-align: center;
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.hidden { display: none !important; }
+
+/* PERSONAJES */
+
+.characters {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+}
+
+.character {
+    background: #242c3b;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 15px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+}
+
+.character:hover {
+    border-color: var(--accent);
+}
+
+.character-image {
+    height: 190px;
+    margin-bottom: 14px;
+}
+
+.character h3 {
+    color: var(--accent);
+    font-size: 23px;
+    margin: 8px 0;
+}
+
+.character .ability-title {
+    font-weight: bold;
+    margin: 12px 0 5px;
+}
+
+.character .ability-description {
+    font-size: 14px;
+    color: var(--muted);
+    flex-grow: 1;
+    margin-bottom: 18px;
+}
+
+.character button { width: 100%; }
+
+/* MAPA GEOGRÁFICO */
+
+.map-container {
+    background: #222e37;
+    border: 1px solid #53616a;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+}
+
+.map-container h3 {
+    text-align: center;
+    color: var(--accent);
+    margin-top: 0;
+}
+
+.map {
+    position: relative;
+    min-height: 340px;
+    overflow: hidden;
+    border-radius: 9px;
+    background:
+        linear-gradient(30deg, transparent 48%, #526052 49%, #526052 50%, transparent 51%),
+        linear-gradient(120deg, transparent 48%, #526052 49%, #526052 50%, transparent 51%),
+        repeating-linear-gradient(0deg, transparent 0 49px, rgba(180,190,160,.12) 50px),
+        repeating-linear-gradient(90deg, transparent 0 49px, rgba(180,190,160,.12) 50px),
+        #35473f;
+}
+
+.map::before {
+    content: "";
+    position: absolute;
+    width: 140%;
+    height: 35px;
+    background: #627e87;
+    transform: rotate(-24deg);
+    top: 52%;
+    left: -20%;
+    opacity: .65;
+}
+
+.map::after {
+    content: "";
+    position: absolute;
+    width: 110%;
+    height: 18px;
+    background: #9c9575;
+    transform: rotate(38deg);
+    top: 20%;
+    left: -5%;
+    opacity: .6;
+}
+
+.map-route {
+    position: absolute;
+    width: 75%;
+    height: 65%;
+    top: 17%;
+    left: 12%;
+    z-index: 1;
+}
+
+.map-node {
+    position: absolute;
+    z-index: 2;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    background: #505b60;
+    color: white;
+    border: 3px solid #c0c5c0;
+    box-shadow: 0 3px 12px #1119;
+    transition: .3s;
+}
+
+.map-node.completed {
+    background: var(--green);
+    border-color: #b2f0d4;
+}
+
+.map-node.current {
+    background: var(--accent);
+    color: #171717;
+    border-color: white;
+    transform: scale(1.15);
+    box-shadow: 0 0 18px var(--accent);
+}
+
+.node-1 { left: 10%; top: 15%; }
+.node-2 { left: 43%; top: 39%; }
+.node-3 { left: 69%; top: 10%; }
+.node-4 { left: 83%; top: 70%; }
+
+.map-label {
+    position: absolute;
+    z-index: 3;
+    font-size: 11px;
+    font-weight: bold;
+    color: white;
+    text-shadow: 1px 1px 3px black;
+}
+
+.label-1 { left: 5%; top: 9%; }
+.label-2 { left: 39%; top: 54%; }
+.label-3 { left: 66%; top: 3%; }
+.label-4 { left: 79%; top: 84%; }
+
+.map-legend {
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 12px;
+}
+
+/* PRUEBAS */
+
+.question-number {
+    text-align: center;
+    color: var(--muted);
+    letter-spacing: 2px;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.progress-container {
+    background: #343c4d;
+    height: 8px;
+    border-radius: 10px;
+    margin: 15px 0 25px;
+    overflow: hidden;
+}
+
+.progress {
+    background: var(--accent);
+    height: 100%;
+    width: 0%;
+    transition: .3s;
+}
+
+.timer {
+    text-align: center;
+    font-size: 15px;
+    color: var(--accent);
+    margin: 12px;
+}
+
+.question-image {
+    height: 135px;
+    margin: 20px 0;
+}
+
+.question {
+    font-size: 22px;
+    text-align: center;
+    margin: 25px 0;
+}
+
+.answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+}
+
+.answer {
+    background: #272f3e;
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 18px;
+    text-align: left;
+}
+
+.answer:hover:not(:disabled) {
+    background: #3a4352;
+    border-color: var(--accent);
+}
+
+.answer.eliminated {
+    opacity: .2;
+    text-decoration: line-through;
+    pointer-events: none;
+}
+
+.ability {
+    border: 1px solid var(--accent);
+    background: rgba(201,155,69,.08);
+    padding: 16px;
+    border-radius: 10px;
+    margin: 22px 0;
+}
+
+.ability h3 {
+    color: var(--accent);
+    margin-top: 0;
+    font-size: 16px;
+}
+
+.ability p {
+    font-size: 13px;
+    color: var(--muted);
+}
+
+.ability button { margin-top: 5px; }
+
+/* RESULTADO DE RESPUESTA */
+
+.result-banner {
+    padding: 22px;
+    border-radius: 10px;
+    margin-top: 22px;
+    text-align: center;
+    animation: appear .3s ease;
+}
+
+.result-banner.correct {
+    background: rgba(57,168,121,.15);
+    border: 1px solid var(--green);
+}
+
+.result-banner.error {
+    background: rgba(189,77,77,.15);
+    border: 1px solid var(--red);
+}
+
+.result-banner h3 {
+    font-size: 22px;
+    margin: 0 0 12px;
+}
+
+.result-banner.correct h3 { color: #65d9a6; }
+.result-banner.error h3 { color: #ff8585; }
+
+.result-number {
+    font-size: 42px;
+    color: var(--accent);
+    font-weight: bold;
+    margin: 12px;
+}
+
+@keyframes appear {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* PANTALLA FINAL */
+
+.final-title {
+    font-size: 25px;
+    text-align: center;
+    color: var(--accent);
+    margin-bottom: 30px;
+}
+
+.code-group {
+    background: #252e3d;
+    padding: 17px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    margin: 15px 0;
+}
+
+.code-group label {
+    display: block;
+    margin-bottom: 13px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.digits {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.digits input {
+    width: 48px;
+    height: 52px;
+    background: #111722;
+    color: white;
+    border: 1px solid #697487;
+    border-radius: 7px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: bold;
+}
+
+.digits input:focus {
+    outline: 2px solid var(--accent);
+}
+
+.final-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 30px;
+    gap: 12px;
+}
+
+.hint-button {
+    background: #454e60;
+    color: white;
+}
+
+.restart-button {
+    margin-left: auto;
+}
+
+.hint-banner {
+    background: #333c4c;
+    border: 1px solid var(--accent);
+    padding: 20px;
+    border-radius: 10px;
+    margin-top: 20px;
+    text-align: center;
+}
+
+.hint-banner p {
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.hint-banner button {
+    margin-top: 8px;
+}
+
+@media (max-width: 700px) {
+    .characters { grid-template-columns: 1fr; }
+    .answers { grid-template-columns: 1fr; }
+    .panel { padding: 17px; }
+    .map { min-height: 300px; }
+    .final-controls { flex-wrap: wrap; }
+    .character-image { height: 220px; }
+}
+
+
+/* PANTALLAS INDEPENDIENTES */
+.screen {
+    display: none;
+}
+
+.screen.active {
+    display: block;
+}
+
+/* BANNERS CENTRADOS PARA MÓVIL */
+.modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0,0,0,.82);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+}
+
+.modal-overlay.hidden {
+    display: none;
+}
+
+.modal-banner {
+    width: 100%;
+    max-width: 380px;
+    background: #202938;
+    border: 2px solid #596276;
+    border-radius: 16px;
+    padding: 30px 22px;
+    text-align: center;
+    box-shadow: 0 15px 60px #000b;
+    animation: appear .25s ease;
+}
+
+.modal-banner.correct {
+    border-color: #39a879;
+}
+
+.modal-banner.error {
+    border-color: #bd4d4d;
+}
+
+.modal-banner h2 {
+    font-size: 27px;
+    margin-bottom: 12px;
+}
+
+.modal-banner .result-number {
+    font-size: 58px;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 20px;
+}
+
+.modal-banner button {
+    width: 100%;
+    margin-top: 15px;
+}
+
+.timer {
+    text-align: center;
+    font-size: 30px;
+    font-weight: bold;
+    color: var(--accent);
+    margin: 18px 0;
+}
+
+.timer.urgent {
+    color: #ff5555;
+    animation: appear .5s infinite alternate;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <h1>¿LUCA O JANA?</h1>
+</header>
+
+
+<!-- INICIO -->
+
+<section id="home" class="screen active">
+    <div class="panel">
+        <h2>¿Estás preparado?</h2>
+
+        <div class="placeholder main-image">
+            ESPACIO PARA IMAGEN PRINCIPAL
+        </div>
+
+        <p class="info">
+            Tres personajes. Cuatro pruebas.
+            Un misterio que tendrás que resolver.
+        </p>
+
+        <button class="primary-button"
+            onclick="showScreen('characters-screen')">
+            COMENZAR
+        </button>
+    </div>
+</section>
+
+
+<!-- SELECCIÓN DE PERSONAJE -->
+
+<section id="characters-screen" class="screen">
+    <div class="panel">
+
+        <h2>Elige tu personaje</h2>
+
+        <p class="info">
+            Cada personaje tiene una habilidad especial.
+        </p>
+
+        <div class="characters">
+
+            <div class="character">
+                <div class="placeholder character-image">
+                    IMAGEN DE SONIA
+                </div>
+
+                <h3>Sonia</h3>
+
+                <p class="ability-title">
+                    Reanimación a tiempo
+                </p>
+
+                <p class="ability-description">
+                    Permite un segundo intento si falla.
+                </p>
+
+                <button onclick="selectCharacter('Sonia')">
+                    SELECCIONAR
+                </button>
+            </div>
+
+
+            <div class="character">
+                <div class="placeholder character-image">
+                    IMAGEN DE ANDY
+                </div>
+
+                <h3>Andy</h3>
+
+                <p class="ability-title">
+                    Queda usted detenido
+                </p>
+
+                <p class="ability-description">
+                    Detiene el cronómetro durante
+                    <strong>15 segundos</strong>.
+                </p>
+
+                <button onclick="selectCharacter('Andy')">
+                    SELECCIONAR
+                </button>
+            </div>
+
+
+            <div class="character">
+                <div class="placeholder character-image">
+                    IMAGEN DE PABLO
+                </div>
+
+                <h3>Pablo</h3>
+
+                <p class="ability-title">
+                    Fuera de carta
+                </p>
+
+                <p class="ability-description">
+                    Elimina una respuesta incorrecta.
+                </p>
+
+                <button onclick="selectCharacter('Pablo')">
+                    SELECCIONAR
+                </button>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- MAPA DE LOCALIZACIONES -->
+
+<section id="map-screen" class="screen">
+
+    <div class="panel">
+
+        <h2>Tu recorrido</h2>
+
+        <p class="info">
+            Avanza por el mapa y supera las cuatro pruebas.
+        </p>
+
+        <div class="map-container">
+
+            <h3>MAPA DE LOCALIZACIONES</h3>
+
+            <div class="map">
+
+                <svg class="map-route"
+                    viewBox="0 0 300 230"
+                    preserveAspectRatio="none">
+
+                    <path d="M30 35 L130 105 L220 25 L265 190"
+                        stroke="#e0c47b"
+                        stroke-width="4"
+                        stroke-dasharray="7 7"
+                        fill="none"
+                        stroke-linecap="round"/>
+
+                </svg>
+
+                <div class="map-node node-1" id="node-1">1</div>
+                <div class="map-node node-2" id="node-2">2</div>
+                <div class="map-node node-3" id="node-3">3</div>
+                <div class="map-node node-4" id="node-4">4</div>
+
+                <span class="map-label label-1">PRUEBA 1</span>
+                <span class="map-label label-2">PRUEBA 2</span>
+                <span class="map-label label-3">PRUEBA 3</span>
+                <span class="map-label label-4">PRUEBA 4</span>
+
+            </div>
+
+            <div class="map-legend">
+                <span style="color:#65d9a6">● Completada</span>
+                &nbsp;&nbsp;
+                <span style="color:#e5b95f">● Actual</span>
+                &nbsp;&nbsp;
+                <span>● Pendiente</span>
+            </div>
+
+        </div>
+
+        <button
+            id="map-continue"
+            class="primary-button"
+            onclick="enterQuestion()">
+
+            CONTINUAR A LA PRUEBA 1
+
+        </button>
+
+    </div>
+
+</section>
+
+
+<!-- PANTALLA DE LAS PRUEBAS -->
+
+<section id="game-screen" class="screen">
+
+    <div class="panel">
+
+        <h2>Resuelve la prueba</h2>
+
+        <div class="question-number" id="question-number">
+            PRUEBA 1 DE 4
+        </div>
+
+        <div class="progress-container">
+            <div class="progress" id="progress"></div>
+        </div>
+
+        <!-- CRONÓMETRO -->
+
+        <div class="timer" id="timer">
+            00:30
+        </div>
+
+        <!-- IMAGEN DE LA PRUEBA -->
+
+        <div class="placeholder question-image">
+            IMAGEN DE LA PRUEBA
+        </div>
+
+        <!-- PREGUNTA -->
+
+        <div class="question" id="question">
+            Pregunta 1
+        </div>
+
+        <!-- RESPUESTAS -->
+
+        <div class="answers" id="answers">
+
+            <button class="answer" onclick="answerQuestion(0)">
+                A. aaaa
+            </button>
+
+            <button class="answer" onclick="answerQuestion(1)">
+                B. bbbb
+            </button>
+
+            <button class="answer" onclick="answerQuestion(2)">
+                C. cccc
+            </button>
+
+            <button class="answer" onclick="answerQuestion(3)">
+                D. dddd
+            </button>
+
+        </div>
+
+
+        <!-- HABILIDAD DE ANDY -->
+
+        <div class="ability hidden" id="andy-ability">
+
+            <h3>HABILIDAD: QUEDA USTED DETENIDO</h3>
+
+            <p>
+                Detiene el cronómetro durante 15 segundos.
+            </p>
+
+            <button
+                class="secondary-button"
+                onclick="useAndyAbility()">
+
+                ACTIVAR HABILIDAD
+
+            </button>
+
+        </div>
+
+
+        <!-- HABILIDAD DE PABLO -->
+
+        <div class="ability hidden" id="pablo-ability">
+
+            <h3>HABILIDAD: FUERA DE CARTA</h3>
+
+            <p>
+                Elimina una respuesta incorrecta.
+            </p>
+
+            <button
+                class="secondary-button"
+                onclick="usePabloAbility()">
+
+                ACTIVAR HABILIDAD
+
+            </button>
+
+        </div>
+
+
+        <!-- RESULTADO DE LA RESPUESTA -->
+
+        <div id="answer-result" class="hidden"></div>
+
+    </div>
+
+</section>
+
+
+<!-- PANTALLA FINAL -->
+
+<section id="final-screen" class="screen">
+
+    <div class="panel">
+
+        <div class="final-title">
+            HAS SUPERADO LAS PRUEBAS
+        </div>
+
+        <div class="code-group">
+            <label>Pon 3 veces el número de la prueba 1:</label>
+            <div class="digits">
+                <input type="text" inputmode="numeric" maxlength="1">
+                <input type="text" inputmode="numeric" maxlength="1">
+                <input type="text" inputmode="numeric" maxlength="1">
+            </div>
+        </div>
+
+        <div class="code-group">
+            <label>Pon 2 veces el número de la prueba 2:</label>
+            <div class="digits">
+                <input type="text" inputmode="numeric" maxlength="1">
+                <input type="text" inputmode="numeric" maxlength="1">
+            </div>
+        </div>
+
+        <div class="code-group">
+            <label>Pon 3 veces el número de la prueba 3:</label>
+            <div class="digits">
+                <input type="text" inputmode="numeric" maxlength="1">
+                <input type="text" inputmode="numeric" maxlength="1">
+                <input type="text" inputmode="numeric" maxlength="1">
+            </div>
+        </div>
+
+        <div class="code-group">
+            <label>Pon 1 vez el número de la prueba 4:</label>
+            <div class="digits">
+                <input type="text" inputmode="numeric" maxlength="1">
+            </div>
+        </div>
+
+        <div class="final-controls">
+
+            <button class="hint-button" onclick="toggleHint()">
+                PISTA
+            </button>
+
+            <button class="restart-button" onclick="restartGame()">
+                VOLVER A JUGAR
+            </button>
+
+        </div>
+
+        <div id="hint-banner" class="hint-banner hidden">
+
+            <p>
+                ¿Te acuerdas de los móviles antiguos?
+                ¿Por qué no tratas de marcar estos números?
+            </p>
+
+            <button class="secondary-button" onclick="toggleHint()">
+                CERRAR
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+
+</div>
+
+
+<script>
+
+
+// NÚMEROS DE CADA PRUEBA
+
+
+const questionNumbers = [5, 8, 2, 2];
+
+const questions = [
+    {title:"Pregunta 1", answers:["A. aaaa","B. bbbb","C. cccc","D. dddd"]},
+    {title:"Pregunta 2", answers:["A. aaaa","B. bbbb","C. cccc","D. dddd"]},
+    {title:"Pregunta 3", answers:["A. aaaa","B. bbbb","C. cccc","D. dddd"]},
+    {title:"Pregunta 4", answers:["A. aaaa","B. bbbb","C. cccc","D. dddd"]}
+];
+
+let selectedCharacter = "";
+let currentQuestion = 0;
+let remainingTime = 30;
+let timerInterval = null;
+let pauseInterval = null;
+let timerPaused = false;
+let answerLocked = false;
+let retryUsed = false;
+let andyUsed = false;
+let pabloUsed = false;
+
+function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => {
+        s.classList.remove("active");
+    });
+    document.getElementById(id).classList.add("active");
+}
+
+function selectCharacter(name) {
+    selectedCharacter = name;
+    currentQuestion = 0;
+
+    // Reiniciar habilidades al comenzar una partida
+    retryUsed = false;
+    andyUsed = false;
+    pabloUsed = false;
+
+    showMap();
+}
+
+function showMap() {
+    clearInterval(timerInterval);
+    clearInterval(pauseInterval);
+
+    updateMap();
+
+    document.getElementById("map-continue").textContent =
+        "CONTINUAR A LA PRUEBA " + (currentQuestion + 1);
+
+    showScreen("map-screen");
+}
+
+function enterQuestion() {
+    loadQuestion();
+    showScreen("game-screen");
+    startTimer();
+}
+
+function loadQuestion() {
+    answerLocked = false;
+
+    const q = questions[currentQuestion];
+
+    document.getElementById("question-number").textContent =
+        `PRUEBA ${currentQuestion + 1} DE 4`;
+
+    document.getElementById("question").textContent = q.title;
+
+    document.getElementById("progress").style.width =
+        (currentQuestion / 4 * 100) + "%";
+
+    const container = document.getElementById("answers");
+    container.innerHTML = "";
+
+    q.answers.forEach((answer, index) => {
+        const button = document.createElement("button");
+        button.className = "answer";
+        button.textContent = answer;
+        button.onclick = () => answerQuestion(index);
+        container.appendChild(button);
+    });
+
+    document.getElementById("answer-result").classList.add("hidden");
+
+    document.getElementById("andy-ability").classList.toggle(
+        "hidden", selectedCharacter !== "Andy"
+    );
+
+    document.getElementById("pablo-ability").classList.toggle(
+        "hidden", selectedCharacter !== "Pablo"
+    );
+
+    document.querySelector("#andy-ability button").disabled = andyUsed;
+    document.querySelector("#pablo-ability button").disabled = pabloUsed;
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    remainingTime = 30;
+    timerPaused = false;
+    updateTimer();
+
+    timerInterval = setInterval(() => {
+        if (timerPaused || answerLocked) return;
+
+        remainingTime--;
+        updateTimer();
+
+        if (remainingTime <= 0) {
+            clearInterval(timerInterval);
+            handleFailure("¡Se ha agotado el tiempo!");
+        }
+    }, 1000);
+}
+
+function updateTimer() {
+    const timer = document.getElementById("timer");
+
+    timer.textContent =
+        "00:" + String(remainingTime).padStart(2, "0");
+
+    timer.classList.toggle("urgent", remainingTime <= 10);
+}
+
+function answerQuestion(index) {
+    if (answerLocked) return;
+
+    const buttons = document.querySelectorAll(".answer");
+
+    if (buttons[index].disabled) return;
+
+    if (index === 0) {
+        answerLocked = true;
+
+        clearInterval(timerInterval);
+        clearInterval(pauseInterval);
+        timerPaused = false;
+
+        buttons.forEach(b => b.disabled = true);
+
+        showCorrectBanner();
+
+    } else {
+        handleFailure("La respuesta no es correcta.");
+    }
+}
+
+function handleFailure(message) {
+    clearInterval(timerInterval);
+    clearInterval(pauseInterval);
+
+    pauseInterval = null;
+    timerPaused = false;
+
+    if (selectedCharacter === "Sonia" && !retryUsed) {
+        retryUsed = true;
+        answerLocked = true;
+
+        showBanner("error", "¡REANIMACIÓN A TIEMPO!",
+            "Has utilizado tu habilidad. Ya no podrás volver a utilizarla durante la partida.",
+            `<button onclick="retryQuestion()">VOLVER A INTENTAR</button>`
+        );
+
+        return;
+    }
+
+    answerLocked = true;
+
+    showBanner("error", "¡ERROR!",
+        message,
+        `<button onclick="returnToMenu()">VOLVER AL MENÚ PRINCIPAL</button>`
+    );
+}
+
+function retryQuestion() {
+    closeBanner();
+    loadQuestion();
+    startTimer();
+}
+
+function showCorrectBanner() {
+    showBanner("correct", "¡CORRECTO!",
+        "Has superado esta prueba. Recuerda el número:",
+        `<div class="result-number">${questionNumbers[currentQuestion]}</div>
+         <button onclick="continueGame()">CONTINUAR</button>`
+    );
+}
+
+function showBanner(type, title, message, buttons) {
+    const overlay = document.getElementById("modal-overlay");
+    const content = document.getElementById("modal-content");
+
+    content.className = "modal-banner " + type;
+    content.innerHTML = `
+        <h2>${title}</h2>
+        <p>${message}</p>
+        ${buttons}
+    `;
+
+    overlay.classList.remove("hidden");
+}
+
+function closeBanner() {
+    document.getElementById("modal-overlay").classList.add("hidden");
+}
+
+function continueGame() {
+    closeBanner();
+    currentQuestion++;
+
+    if (currentQuestion >= 4) {
+        clearInterval(timerInterval);
+        showScreen("final-screen");
+    } else {
+        showMap();
+    }
+}
+
+function useAndyAbility() {
+    if (andyUsed || answerLocked || timerPaused) return;
+
+    andyUsed = true;
+    timerPaused = true;
+
+    const button = document.querySelector("#andy-ability button");
+    button.disabled = true;
+
+    let seconds = 15;
+
+    pauseInterval = setInterval(() => {
+        seconds--;
+
+        if (seconds <= 0) {
+            clearInterval(pauseInterval);
+            pauseInterval = null;
+            timerPaused = false;
+        }
+    }, 1000);
+}
+
+function usePabloAbility() {
+    if (pabloUsed || answerLocked) return;
+
+    const buttons = [...document.querySelectorAll(".answer")];
+
+    const available = [1, 2, 3].filter(i => !buttons[i].disabled);
+
+    if (!available.length) return;
+
+    const eliminated = available[
+        Math.floor(Math.random() * available.length)
+    ];
+
+    buttons[eliminated].disabled = true;
+    buttons[eliminated].classList.add("eliminated");
+
+    pabloUsed = true;
+
+    document.querySelector("#pablo-ability button").disabled = true;
+}
+
+function updateMap() {
+    for (let i = 1; i <= 4; i++) {
+        const node = document.getElementById("node-" + i);
+        node.classList.remove("completed", "current");
+
+        if (i - 1 < currentQuestion) {
+            node.classList.add("completed");
+        } else if (i - 1 === currentQuestion) {
+            node.classList.add("current");
+        }
+    }
+}
+
+function returnToMenu() {
+    clearInterval(timerInterval);
+    clearInterval(pauseInterval);
+    timerPaused = false;
+    closeBanner();
+    showScreen("home");
+}
+
+function toggleHint() {
+    document.getElementById("hint-banner").classList.toggle("hidden");
+}
+
+function restartGame() {
+    clearInterval(timerInterval);
+    clearInterval(pauseInterval);
+
+    timerInterval = null;
+    pauseInterval = null;
+    timerPaused = false;
+    answerLocked = false;
+
+    closeBanner();
+
+    document.querySelectorAll(".digits input").forEach(input => {
+        input.value = "";
+    });
+
+    selectedCharacter = "";
+    currentQuestion = 0;
+
+    retryUsed = false;
+    andyUsed = false;
+    pabloUsed = false;
+
+    document.getElementById("hint-banner").classList.add("hidden");
+
+    showScreen("home");
+}
+
+
+// NAVEGACIÓN ENTRE CASILLAS NUMÉRICAS
+
+document.querySelectorAll(".digits").forEach(group => {
+
+    const inputs = [...group.querySelectorAll("input")];
+
+    inputs.forEach((input, index) => {
+
+        input.addEventListener("input", () => {
+
+            input.value = input.value.replace(/[^0-9]/g, "");
+
+            if (input.value && inputs[index + 1]) {
+                inputs[index + 1].focus();
+            }
+
+        });
+
+        input.addEventListener("keydown", event => {
+
+            if (event.key === "Backspace" && !input.value && inputs[index - 1]) {
+                inputs[index - 1].focus();
+            }
+
+        });
+
+    });
+
+});
+
+</script>
+<div id="modal-overlay" class="modal-overlay hidden">
+    <div id="modal-content" class="modal-banner"></div>
+</div>
+</body>
+</html>
