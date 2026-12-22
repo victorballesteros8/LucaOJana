@@ -586,6 +586,20 @@ button:disabled {
     color: #ff5555;
     animation: appear .5s infinite alternate;
 }
+
+.main-image {
+    width: 50%;
+    margin: 20px auto;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.main-image img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+}
 </style>
 </head>
 
@@ -604,8 +618,9 @@ button:disabled {
     <div class="panel">
         <h2>¿Estás preparado?</h2>
 
-        <div class="placeholder main-image">
-            ESPACIO PARA IMAGEN PRINCIPAL
+        <div class="main-image">
+            <img src="portada.png"
+                 alt="Luca o Jana - Escape Room">
         </div>
 
         <p class="info">
