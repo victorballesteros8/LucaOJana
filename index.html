@@ -246,6 +246,14 @@ button:disabled {
     transition: .3s;
 }
 
+.map-node img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+    display: block;
+}
+
 .map-node.completed {
     background: var(--green);
     border-color: #b2f0d4;
@@ -582,7 +590,7 @@ button:disabled {
 }
 
 .main-image {
-    width: 100%;
+    width: 50%;
     margin: 20px auto;
     overflow: hidden;
     border-radius: 12px;
@@ -594,6 +602,23 @@ button:disabled {
     height: auto;
     object-fit: contain;
 }
+
+.character-image {
+    width: 100%;
+    height: 190px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    border-radius: 12px;
+}
+
+.character-image img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    object-position: center;
+}
+
 </style>
 </head>
 
@@ -632,6 +657,7 @@ button:disabled {
 
 <!-- SELECCIÓN DE PERSONAJE -->
 
+
 <section id="characters-screen" class="screen">
     <div class="panel">
 
@@ -644,8 +670,8 @@ button:disabled {
         <div class="characters">
 
             <div class="character">
-                <div class="placeholder character-image">
-                    IMAGEN DE SONIA
+                <div class="character-image">
+                    <img src="./sonia.png" alt="Sonia">
                 </div>
 
                 <h3>Sonia</h3>
@@ -665,8 +691,8 @@ button:disabled {
 
 
             <div class="character">
-                <div class="placeholder character-image">
-                    IMAGEN DE ANDY
+                <div class="character-image">
+                    <img src="andy.png" alt="Andy">
                 </div>
 
                 <h3>Andy</h3>
@@ -687,8 +713,8 @@ button:disabled {
 
 
             <div class="character">
-                <div class="placeholder character-image">
-                    IMAGEN DE PABLO
+                <div class="character-image">
+                    <img src="pablo.png" alt="Pablo">
                 </div>
 
                 <h3>Pablo</h3>
@@ -747,10 +773,10 @@ button:disabled {
                 <div class="map-node node-3" id="node-3">3</div>
                 <div class="map-node node-4" id="node-4">4</div>
 
-                <span class="map-label label-1">PRUEBA 1</span>
-                <span class="map-label label-2">PRUEBA 2</span>
-                <span class="map-label label-3">PRUEBA 3</span>
-                <span class="map-label label-4">PRUEBA 4</span>
+                <span class="map-label label-1">El Goya</span>
+                <span class="map-label label-2">Las pistas</span>
+                <span class="map-label label-3">El carrefour de las Rosas</span>
+                <span class="map-label label-4">El Taco Bell</span>
 
             </div>
 
@@ -1228,14 +1254,41 @@ function usePabloAbility() {
 }
 
 function updateMap() {
+
+    const characterImages = {
+        Sonia: "sonia.png",
+        Andy: "andy.png",
+        Pablo: "pablo.png"
+    };
+
     for (let i = 1; i <= 4; i++) {
+
         const node = document.getElementById("node-" + i);
+
         node.classList.remove("completed", "current");
 
+        // Mantener el número de la localización
+        node.innerHTML = i;
+
+        // Colocar la imagen del personaje en la posición actual
+        if (i - 1 === currentQuestion) {
+
+            node.innerHTML = `
+                <img src="./${characterImages[selectedCharacter]}"
+                     alt="${selectedCharacter}">
+            `;
+
+        }
+
+        // Actualizar el estado de cada localización
         if (i - 1 < currentQuestion) {
+
             node.classList.add("completed");
+
         } else if (i - 1 === currentQuestion) {
+
             node.classList.add("current");
+
         }
     }
 }
