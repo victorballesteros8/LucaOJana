@@ -1280,7 +1280,7 @@ function updateTimer() {
     const timer = document.getElementById("timer");
 
     timer.textContent =
-        "00:" + String(remainingTime).padStart(2, "0");
+        String(remainingTime).padStart(2, "0");
 
     timer.classList.toggle("urgent", remainingTime <= 10);
 }
