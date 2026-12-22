@@ -586,6 +586,36 @@ button:disabled {
     color: #ff5555;
     animation: appear .5s infinite alternate;
 }
+#start-screen {
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 0;
+    overflow: hidden;
+}
+
+.portada {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1648 / 928;
+    background-image: url("portada.png");
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+.boton-comenzar {
+    position: absolute;
+    left: 33%;
+    top: 72%;
+    width: 33%;
+    height: 16%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
 </style>
 </head>
 
@@ -600,24 +630,17 @@ button:disabled {
 
 <!-- INICIO -->
 
-<section id="home" class="screen active">
-    <div class="panel">
-        <h2>¿Estás preparado?</h2>
+<section id="start-screen" class="screen active">
 
-        <div class="placeholder main-image">
-            ESPACIO PARA IMAGEN PRINCIPAL
-        </div>
+    <div class="portada">
 
-        <p class="info">
-            Tres personajes. Cuatro pruebas.
-            Un misterio que tendrás que resolver.
-        </p>
-
-        <button class="primary-button"
-            onclick="showScreen('characters-screen')">
-            COMENZAR
+        <button class="boton-comenzar"
+                onclick="startGame()"
+                aria-label="Comenzar partida">
         </button>
+
     </div>
+
 </section>
 
 
